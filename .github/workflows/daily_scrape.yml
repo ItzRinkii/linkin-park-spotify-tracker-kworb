@@ -1,0 +1,39 @@
+name: Daily Linkin Park Spotify Scrape
+
+on:
+  schedule:
+    # Runs every day at 08:00 UTC (usually 09:00 or 10:00 in Central Europe)
+    - cron: '0 8 * * *'
+  # Adds a manual "Run workflow" button so you can test it immediately
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  scrape:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: pip install requests beautifulsoup4
+
+      - name: Run tracker script
+        run: python tracker.py
+
+      - name: Commit and push updated CSVs
+        run: |
+          git config --local user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git config --local user.name "github-actions[bot]"
+          git add linkin_park_spotify_stats.csv linkin_park_milestones.csv
+          git commit -m "Update Linkin Park Spotify stats $(date -u +'%Y-%m-%d')" || exit 0
+          git pull --rebase
+          git push
