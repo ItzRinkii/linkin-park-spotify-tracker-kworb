@@ -258,7 +258,7 @@ def save_csv_side_by_side(new_rows, existing_data):
             updated_rows.append(old_row + [""] + new_row)
 
     with open(CSV_FILE, mode="w", newline="", encoding="utf-8") as f:
-        writer = csv.writer(f)
+        writer = csv.writer(f, delimiter=";")
         writer.writerows(updated_rows)
 
 
@@ -319,7 +319,7 @@ def create_milestones_csv_once(songs):
     ])
 
     with open(MILESTONES_CSV_FILE, mode="w", newline="", encoding="utf-8") as f:
-        writer = csv.writer(f)
+        writer = csv.writer(f, delimiter=";")
         writer.writerow(headers)
         writer.writerows(rows)
 
@@ -330,7 +330,7 @@ if __name__ == "__main__":
     existing_data = []
     if os.path.isfile(CSV_FILE):
         with open(CSV_FILE, mode="r", newline="", encoding="utf-8") as f:
-            existing_data = list(csv.reader(f))
+            existing_data = list(csv.reader(f, delimiter=";"))
 
     prev_lookup = extract_previous_day_lookup(existing_data)
     songs = fetch_stats()
