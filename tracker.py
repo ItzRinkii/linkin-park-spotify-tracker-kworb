@@ -50,6 +50,9 @@ EXCLUDE_PATTERNS = [
 ]
 EXCLUDE_REGEX = re.compile("|".join(EXCLUDE_PATTERNS), re.IGNORECASE)
 
+# Matches any (...) containing the word "Reanimation"
+REANIMATION_PAREN_REGEX = re.compile(r"\s*\([^)]*reanimation[^)]*\)", re.IGNORECASE)
+
 # Add exact Linkin Park song titles / interludes you want to exclude (not case-sensitive)
 EXCLUDE_SONGS = [
     "empty spaces",
@@ -85,10 +88,20 @@ def parse_dotted_int(val):
     return None
 
 
+def clean_title(title):
+    # Remove any parenthetical part containing "Reanimation"
+    cleaned = REANIMATION_PAREN_REGEX.sub("", title)
+    # Collapse any accidental double spaces left behind
+    return re.sub(r"\s{2,}", " ", cleaned).strip()
+
+
 def is_studio_song(title):
-    if title.strip().lower() in EXCLUDE_SONGS_LOWER:
+    stripped = title.strip()
+    if stripped.startswith("*"):
         return False
-    return not bool(EXCLUDE_REGEX.search(title))
+    if stripped.lower() in EXCLUDE_SONGS_LOWER:
+        return False
+    return not bool(EXCLUDE_REGEX.search(stripped))
 
 
 def fetch_stats():
@@ -105,10 +118,11 @@ def fetch_stats():
     for tr in song_table.find_all("tr")[1:]:
         cols = [td.get_text(strip=True) for td in tr.find_all("td")]
         if len(cols) >= 3:
-            title = cols[0]
-            if not is_studio_song(title):
+            raw_title = cols[0]
+            if not is_studio_song(raw_title):
                 continue
 
+            title = clean_title(raw_title)
             total_num = parse_dotted_int(cols[1]) or 0
             daily_num = parse_dotted_int(cols[2]) or 0
             songs.append({
