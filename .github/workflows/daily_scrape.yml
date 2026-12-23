@@ -2,9 +2,12 @@ name: Daily Linkin Park Spotify Scrape
 
 on:
   schedule:
-    # Runs every day at 08:00 UTC (usually 09:00 or 10:00 in Central Europe)
-    - cron: '0 8 * * *'
-  # Adds a manual "Run workflow" button so you can test it immediately
+    # Runs at 14:17, 17:17, 20:17, and 23:17 UTC
+    # (15:17, 18:17, 21:17, and 00:17 CET in winter)
+    - cron: '17 14 * * *'
+    - cron: '17 17 * * *'
+    - cron: '17 20 * * *'
+    - cron: '17 23 * * *'
   workflow_dispatch:
 
 permissions:
